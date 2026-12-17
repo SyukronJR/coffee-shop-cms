@@ -59,3 +59,26 @@ coffee-shop-cms/
 └── README.md                   # Project documentation
 
 
+Local Setup
+Clone the repository:
+
+Bash
+git clone [https://github.com/SyukronJR/coffee-shop-cms.git](https://github.com/SyukronJR/coffee-shop-cms.git)
+cd coffee-shop-cms
+Install dependencies:
+
+Bash
+npm install
+Configure environment variables: Create a .env.local file in the project root (do not commit this file to Git) and set your PostgreSQL connection string (DATABASE_URL) and session secret (ADMIN_SESSION_SECRET). Refer to docs/database_schema_api_specification.md for the database schema and API details.
+
+Run the development server or build for production:
+
+Bash
+npm run dev
+# or for production build verification
+npm run build
+npm run start
+Open in browser: Visit http://localhost:3000 for the storefront and http://localhost:3000/admin/login for the Admin CMS.
+
+Author
+Developed by Muhammad Syukron (GitHub: SyukronJR).
