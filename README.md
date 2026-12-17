@@ -57,8 +57,7 @@ coffee-shop-cms/
 ├── next.config.ts              # Next.js configuration
 ├── package.json                # Project scripts and dependencies
 └── README.md                   # Project documentation
-
-
+```
 
 ## Local Setup
 
