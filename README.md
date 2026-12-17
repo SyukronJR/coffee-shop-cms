@@ -59,6 +59,7 @@ coffee-shop-cms/
 └── README.md                   # Project documentation
 
 
+
 ## Local Setup
 
 1. **Clone the repository**:
