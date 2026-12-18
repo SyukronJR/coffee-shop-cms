@@ -125,7 +125,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
                   className={`group relative flex flex-col justify-between rounded-3xl px-7 pt-24 pb-7 transition-transform duration-300 hover:-translate-y-1 ${theme.bg}`}
                 >
                   {/* Foto Menonjol di Atas */}
-                  <div className="pointer-events-none absolute -top-14 left-1/2 flex h-36 w-full -translate-x-1/2 items-end justify-center">
+                  <div className="pointer-events-none absolute -top-18 left-1/2 flex h-42 w-full -translate-x-1/2 items-end justify-center">
                     <img
                       src={getMenuImage(item.name, item.imageUrl)}
                       alt={item.name}

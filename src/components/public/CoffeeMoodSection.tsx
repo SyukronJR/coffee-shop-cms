@@ -12,7 +12,7 @@ const MOODS = [
     title: "Americano / Espresso",
     description:
       "Ekstraksi biji kopi Jawa Barat tanpa gula untuk menjaga fokus dan energi selama jam lembur maupun rapat panjang.",
-    image: "/img/Americano.png",
+    image: "/img/Americano.webp",
   },
   {
     id: "creamy",
@@ -21,7 +21,7 @@ const MOODS = [
     title: "Kopi Susu Gula Aren",
     description:
       "Perpaduan espresso bold, susu segar yang creamy, dan manis legit gula aren asli yang ramah di lidah.",
-    image: "/img/Kopi susu gula aren.png",
+    image: "/img/Kopi_Susu_Gula_Aren.webp",
   },
   {
     id: "santai",
@@ -30,7 +30,7 @@ const MOODS = [
     title: "Caramel Latte",
     description:
       "Sentuhan karamel hangat berpadu dengan espresso lembut, pas menemani obrolan sore atau waktu istirahat.",
-    image: "/img/Caramel Late.png",
+    image: "/img/Caramel_Lattee.webp",
   },
   {
     id: "nonkopi",
@@ -39,7 +39,7 @@ const MOODS = [
     title: "Chocolate Hazelnut",
     description:
       "Cokelat pekat berpadu aroma hazelnut gurih—pilihan tepat saat ingin minuman hangat atau dingin tanpa kafein.",
-    image: "/img/Chocolate Hazelnut.png",
+    image: "/img/Chocolate_Hazelnut.webp",
   },
 ];
 
@@ -47,7 +47,7 @@ export default function CoffeeMoodSection() {
   const [activeMood, setActiveMood] = useState(MOODS[0]);
 
   return (
-    <section className="bg-[#E9E2D2] py-20 text-[#0F2A24] sm:py-24">
+    <section className="bg-coffee-pattern-cream relative bg-[#E9E2D2] py-20 text-[#0F2A24] sm:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-12">
         {/* Kiri: Pilihan Mood */}
         <div className="lg:col-span-5">
@@ -90,7 +90,7 @@ export default function CoffeeMoodSection() {
           <div className="relative overflow-hidden rounded-3xl bg-[#0F2A24] p-7 text-[#F2EEE3] shadow-lg sm:p-10">
             <div className="grid items-center gap-6 sm:grid-cols-12">
               <div className="sm:col-span-7">
-                <span className="inline-block rounded-full bg-[#D8B67A] px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-[#0F2A24]">
+                <span className="inline-block rounded-full bg-[#E6A23C] px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-[#0F2A24]">
                   {activeMood.badge}
                 </span>
                 <h3 className="mt-4 font-serif text-2xl font-bold text-[#F2EEE3] sm:text-3xl">
@@ -102,7 +102,7 @@ export default function CoffeeMoodSection() {
                 <div className="mt-6">
                   <Link
                     href="/menu"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#F2EEE3] px-5 py-2.5 font-sans text-xs font-bold text-[#0F2A24] transition hover:bg-[#D8B67A]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#F2EEE3] px-5 py-2.5 font-sans text-xs font-bold text-[#0F2A24] transition hover:bg-[#E6A23C]"
                   >
                     <span>Lihat di Menu</span>
                     <span aria-hidden="true">→</span>
@@ -114,7 +114,7 @@ export default function CoffeeMoodSection() {
                 <img
                   src={activeMood.image}
                   alt={activeMood.title}
-                  className="h-48 w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-all duration-300 sm:h-56"
+                  className="h-65 w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-all duration-300 sm:h-72"
                 />
               </div>
             </div>
