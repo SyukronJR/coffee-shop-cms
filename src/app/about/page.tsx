@@ -1,17 +1,17 @@
 // src/app/about/page.tsx
+import { Suspense } from "react";
 import PublicHeader from "@/components/public/PublicHeader";
 import PublicFooter from "@/components/public/PublicFooter";
 import { getActiveSocials, getPublicCompanyProfile } from "@/lib/public-data";
 
-export default async function AboutPage() {
+async function AboutDynamicContent() {
   const [profile, socials] = await Promise.all([
     getPublicCompanyProfile(),
     getActiveSocials(),
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F0E1]/45 text-[#1A2E24]">
-      <PublicHeader />
+    <>
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-5 py-12 sm:px-8">
         <div className="border-b border-[#E5DFD3] pb-6">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5B7064]">
@@ -72,6 +72,23 @@ export default async function AboutPage() {
         </div>
       </main>
       <PublicFooter profile={profile} socials={socials} />
+    </>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F8F0E1]/45 text-[#1A2E24]">
+      <PublicHeader />
+      <Suspense
+        fallback={
+          <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-5 py-12 text-sm text-[#5B7064] sm:px-8">
+            Memuat profil Kopi Lembur...
+          </main>
+        }
+      >
+        <AboutDynamicContent />
+      </Suspense>
     </div>
   );
 }

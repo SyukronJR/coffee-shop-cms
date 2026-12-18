@@ -1,31 +1,53 @@
 // src/app/layout.tsx
-import type { Metadata } from "next";
-import { Lora } from "next/font/google";
+import {
+  Caveat,
+  Dancing_Script,
+  Fraunces,
+  Lora,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["700", "800", "900"],
+  variable: "--font-fraunces",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
+});
 
 const lora = Lora({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-lora",
-  display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Kopi Lembur",
-  description:
-    "Temukan cita rasa kopi terbaik dari biji pilihan, diseduh dengan penuh dedikasi untuk menemani momen lembur dan istirahat Anda.",
-};
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-dancing-script",
+});
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="id" className={lora.variable}>
-      <body className="font-sans antialiased bg-[#F8F0E1]/45 text-[#1A2E24]">
-        {children}
-      </body>
+    <html
+      lang="id"
+      className={`${fraunces.variable} ${caveat.variable} ${lora.variable} ${jakarta.variable} ${dancingScript.variable}`}
+    >
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
