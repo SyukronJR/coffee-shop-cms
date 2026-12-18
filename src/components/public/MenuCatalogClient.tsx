@@ -104,7 +104,7 @@ export default function MenuCatalogClient({
                     className="h-full w-full object-contain p-4 transition duration-300 group-hover:scale-105"
                   />
                   {item.isBestSeller && (
-                    <span className="absolute top-3 right-3 rounded-md bg-[#F8F0E1] px-2.5 py-1 text-[11px] font-semibold text-[#1F3B2D]">
+                    <span className="absolute top-3 right-3 rounded-md bg-[#E6A23C] px-2.5 py-1 text-[11px] font-semibold text-[#1F3B2D]">
                       Best Seller
                     </span>
                   )}
