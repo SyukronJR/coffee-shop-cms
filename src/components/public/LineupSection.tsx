@@ -29,11 +29,20 @@ const CARD_THEMES = [
   },
 ] as const;
 
-const FILTER_TABS = [
+type FilterCategory = "all" | "kopi_hitam" | "kopi_susu" | "non_kopi";
+
+const FILTER_TABS: readonly { id: FilterCategory; label: string }[] = [
   { id: "all", label: "Semua" },
-  { id: "kopi", label: "Kopi" },
+  { id: "kopi_hitam", label: "Kopi Hitam" },
+  { id: "kopi_susu", label: "Kopi Susu" },
   { id: "non_kopi", label: "Non Kopi" },
-] as const;
+];
+
+const ALLOWED_CATEGORIES: readonly PublicMenuItem["category"][] = [
+  "kopi_hitam",
+  "kopi_susu",
+  "non_kopi",
+];
 
 function getMenuImage(name: string, imageUrl: string) {
   if (imageUrl) return imageUrl;
@@ -60,24 +69,25 @@ function getTags(category: PublicMenuItem["category"], price: number) {
 }
 
 export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
-  const [filter, setFilter] = useState<"all" | "kopi" | "non_kopi">("all");
+  const [filter, setFilter] = useState<FilterCategory>("all");
 
-  const filtered = menus.filter((m) => {
-    if (filter === "kopi") {
-      return m.category === "kopi_hitam" || m.category === "kopi_susu";
-    }
-    if (filter === "non_kopi") return m.category === "non_kopi";
-    return true;
-  });
+  // Hanya menu yang ditandai Best Seller & masuk 3 kategori utama
+  const bestSellerPool = menus.filter(
+    (m) => Boolean(m.isBestSeller) && ALLOWED_CATEGORIES.includes(m.category)
+  );
 
-  const bestSellers = filtered.filter((m) => m.isBestSeller);
-  const others = filtered.filter((m) => !m.isBestSeller);
-  const displayMenus = [...bestSellers, ...others].slice(0, 3);
+  // Jika tidak ada menu Best Seller sama sekali, sembunyikan section di Home
+  if (bestSellerPool.length === 0) return null;
+
+  const displayMenus =
+    filter === "all"
+      ? bestSellerPool
+      : bestSellerPool.filter((m) => m.category === filter);
 
   return (
     <section className="bg-coffee-pattern-cream py-20 text-[#183629] sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Header Rata Kiri + Toggle Filter Kanan */}
+        {/* Header Rata Kiri + Toggle Filter 3 Kategori */}
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="inline-block border-b-2 border-[#E6A23C] pb-0.5 font-hand text-2xl font-bold text-[#183629]">
@@ -88,7 +98,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
             </h2>
           </div>
 
-          <div className="inline-flex items-center rounded-full border-2 border-[#183629] bg-[#F1F0E8] p-1">
+          <div className="inline-flex flex-wrap items-center rounded-full border-2 border-[#183629] bg-[#F1F0E8] p-1">
             {FILTER_TABS.map((tab) => {
               const active = filter === tab.id;
               return (
@@ -96,7 +106,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id)}
-                  className={`cursor-pointer rounded-full px-5 py-1.5 font-sans text-xs font-bold transition ${
+                  className={`cursor-pointer rounded-full px-4 py-1.5 font-sans text-xs font-bold transition ${
                     active
                       ? "bg-[#183629] text-[#F1F0E8]"
                       : "text-[#183629] hover:bg-[#183629]/10"
@@ -109,13 +119,13 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
           </div>
         </div>
 
-        {/* Grid 3 Kartu */}
+        {/* Grid Best Seller */}
         {displayMenus.length === 0 ? (
-          <p className="mt-16 text-center font-sans text-sm text-[#4E5E55]">
-            Belum ada menu untuk kategori ini.
+          <p className="mt-16 rounded-2xl border border-dashed border-[#183629]/25 bg-[#F1F0E8]/70 py-10 text-center font-sans text-sm text-[#4E5E55]">
+            Belum ada menu Best Seller untuk kategori ini.
           </p>
         ) : (
-          <div className="mt-20 grid grid-cols-1 gap-x-7 gap-y-16 md:grid-cols-3">
+          <div className="mt-20 grid grid-cols-1 gap-x-7 gap-y-20 md:grid-cols-3">
             {displayMenus.map((item, idx) => {
               const theme = CARD_THEMES[idx % CARD_THEMES.length];
               const tags = getTags(item.category, item.price);
@@ -125,7 +135,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
                   className={`group relative flex flex-col justify-between rounded-3xl px-7 pt-24 pb-7 transition-transform duration-300 hover:-translate-y-1 ${theme.bg}`}
                 >
                   {/* Foto Menonjol di Atas */}
-                  <div className="pointer-events-none absolute -top-18 left-1/2 flex h-42 w-full -translate-x-1/2 items-end justify-center">
+                  <div className="pointer-events-none absolute -top-16 left-1/2 flex h-40 w-full -translate-x-1/2 items-end justify-center">
                     <img
                       src={getMenuImage(item.name, item.imageUrl)}
                       alt={item.name}
@@ -134,7 +144,9 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
                   </div>
 
                   <div>
-                    <h3 className={`font-display text-2xl font-extrabold ${theme.title}`}>
+                    <h3
+                      className={`font-display text-2xl font-extrabold ${theme.title}`}
+                    >
                       {item.name}
                     </h3>
 
@@ -191,7 +203,8 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
               <path d="M12 2C7.58 2 4 6.48 4 12s3.58 10 8 10 8-4.48 8-10S16.42 2 12 2zm-.5 17.9C9.3 17.4 10 14 12 12s2.7-5.4.5-7.9C15.9 4.5 18 7.9 18 12s-2.1 7.5-6.5 7.9z" />
             </svg>
             <span>
-              Tersedia pilihan gula aren asli, less sugar, atau extra shot espresso sesuai seleramu.
+              Tersedia pilihan gula aren asli, less sugar, atau extra shot
+              espresso sesuai seleramu.
             </span>
           </p>
         </div>

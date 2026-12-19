@@ -21,6 +21,8 @@ const CATEGORY_LABELS: Record<MenuCategory, string> = {
   non_kopi: "Non Kopi",
 };
 
+const PAGE_SIZE = 4;
+
 const EMPTY_FORM = {
   name: "",
   category: "kopi_susu" as MenuCategory,
@@ -35,6 +37,7 @@ export default function AdminMenusPage() {
   const [loading, setLoading] = useState(true);
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -45,7 +48,7 @@ export default function AdminMenusPage() {
     text: string;
   } | null>(null);
 
-  async function loadMenus() {
+  async function loadMenus(targetPage?: number) {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -59,7 +62,12 @@ export default function AdminMenusPage() {
       );
       const data = await res.json();
       if (res.ok && data.success) {
-        setMenus(data.data ?? []);
+        const list: MenuItem[] = data.data ?? [];
+        setMenus(list);
+
+        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        const nextPage = targetPage ?? currentPage;
+        setCurrentPage(Math.min(nextPage, totalPages));
       } else {
         setFeedback({
           type: "error",
@@ -74,9 +82,15 @@ export default function AdminMenusPage() {
   }
 
   useEffect(() => {
-    loadMenus();
+    setCurrentPage(1);
+    loadMenus(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterCategory]);
+
+  const totalPages = Math.max(1, Math.ceil(menus.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const paginatedMenus = menus.slice(startIndex, startIndex + PAGE_SIZE);
 
   function startEdit(item: MenuItem) {
     setEditingId(item.id);
@@ -176,7 +190,7 @@ export default function AdminMenusPage() {
             : "Menu berhasil ditambahkan."),
       });
       resetForm();
-      await loadMenus();
+      await loadMenus(editingId ? safePage : 1);
     } catch {
       setFeedback({ type: "error", text: "Gagal menyimpan data menu." });
     } finally {
@@ -202,17 +216,22 @@ export default function AdminMenusPage() {
 
       if (editingId === id) resetForm();
       setFeedback({ type: "success", text: data.message || "Menu dihapus." });
-      await loadMenus();
+      await loadMenus(safePage);
     } catch {
       setFeedback({ type: "error", text: "Gagal menghapus menu." });
     }
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-[#14281D]">Kelola Menu</h1>
-        <p className="mt-1 text-sm text-[#52665A]">
+    <div className="space-y-6">
+      <div className="border-b border-[#0F2A24]/12 pb-5">
+        <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[#5B7064]">
+          Katalog
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#0F2A24]">
+          Kelola Menu
+        </h1>
+        <p className="mt-1 text-sm text-[#42544A]">
           Tambah, ubah, unggah gambar, atau hapus daftar menu Kopi Lembur.
         </p>
       </div>
@@ -221,29 +240,74 @@ export default function AdminMenusPage() {
         <div
           className={`rounded-xl border px-4 py-3 text-sm ${
             feedback.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-300/70 bg-emerald-50 text-emerald-900"
+              : "border-red-300/70 bg-red-50 text-red-800"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-3">
+      {/* Bar Filter & Search Full-Width di atas Form + Daftar Menu */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-4 shadow-xs">
+        <div className="flex flex-wrap gap-1.5">
+          {(["all", "kopi_susu", "kopi_hitam", "non_kopi"] as const).map(
+            (cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilterCategory(cat)}
+                className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                  filterCategory === cat
+                    ? "bg-[#0F2A24] text-[#F6F1E7]"
+                    : "bg-[#F6F1E7] text-[#0F2A24] hover:bg-[#0F2A24]/10"
+                }`}
+              >
+                {cat === "all" ? "Semua" : CATEGORY_LABELS[cat]}
+              </button>
+            ),
+          )}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setCurrentPage(1);
+            loadMenus(1);
+          }}
+          className="flex w-full gap-2 sm:w-auto"
+        >
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama menu..."
+            className="w-full rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-1.5 text-xs outline-none focus:border-[#0F2A24] sm:w-64"
+          />
+          <button
+            type="submit"
+            className="cursor-pointer rounded-xl bg-[#E6A23C] px-4 py-1.5 text-xs font-bold text-[#0F2A24] transition hover:bg-[#d8942e]"
+          >
+            Cari
+          </button>
+        </form>
+      </div>
+
+      <div className="grid items-start gap-8 lg:grid-cols-3">
         {/* Form Tambah / Edit Menu */}
         <form
           onSubmit={handleSubmit}
-          className="h-fit space-y-4 rounded-2xl border border-[#DCE8E0] bg-white p-6 shadow-sm lg:col-span-1"
+          className="space-y-4 rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs lg:col-span-1"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#1B4332]">
+            <h2 className="font-serif text-xl font-bold text-[#0F2A24]">
               {editingId ? "Edit Menu" : "Tambah Menu Baru"}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="cursor-pointer text-xs font-medium text-[#52665A] hover:underline"
+                className="cursor-pointer text-xs font-medium text-[#5B7064] hover:underline"
               >
                 Batal Edit
               </button>
@@ -251,7 +315,7 @@ export default function AdminMenusPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1F3529]">
+            <label className="mb-1 block text-xs font-semibold text-[#0F2A24]">
               Nama Menu *
             </label>
             <input
@@ -260,13 +324,13 @@ export default function AdminMenusPage() {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Contoh: Kopi Susu Lembur"
-              className="w-full rounded-xl border border-[#CBDAD1] px-3.5 py-2 text-sm outline-none focus:border-[#1B4332]"
+              className="w-full rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0F2A24]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F3529]">
+              <label className="mb-1 block text-xs font-semibold text-[#0F2A24]">
                 Kategori *
               </label>
               <select
@@ -274,7 +338,7 @@ export default function AdminMenusPage() {
                 onChange={(e) =>
                   setForm({ ...form, category: e.target.value as MenuCategory })
                 }
-                className="w-full rounded-xl border border-[#CBDAD1] bg-white px-3 py-2 text-sm outline-none focus:border-[#1B4332]"
+                className="w-full rounded-xl border border-[#0F2A24]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#0F2A24]"
               >
                 <option value="kopi_susu">Kopi Susu</option>
                 <option value="kopi_hitam">Kopi Hitam</option>
@@ -283,7 +347,7 @@ export default function AdminMenusPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1F3529]">
+              <label className="mb-1 block text-xs font-semibold text-[#0F2A24]">
                 Harga (Rp) *
               </label>
               <input
@@ -294,13 +358,13 @@ export default function AdminMenusPage() {
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
                 placeholder="18000"
-                className="w-full rounded-xl border border-[#CBDAD1] px-3.5 py-2 text-sm outline-none focus:border-[#1B4332]"
+                className="w-full rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0F2A24]"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1F3529]">
+            <label className="mb-1 block text-xs font-semibold text-[#0F2A24]">
               Deskripsi Singkat
             </label>
             <textarea
@@ -310,13 +374,13 @@ export default function AdminMenusPage() {
                 setForm({ ...form, description: e.target.value })
               }
               placeholder="Catatan rasa, bahan utama, atau rekomendasi penyajian..."
-              className="w-full rounded-xl border border-[#CBDAD1] px-3.5 py-2 text-sm outline-none focus:border-[#1B4332]"
+              className="w-full rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0F2A24]"
             />
           </div>
 
           {/* Upload Gambar Menu */}
-          <div className="space-y-2 rounded-xl border border-[#DCE8E0] bg-[#FAFDFB] p-3.5">
-            <label className="block text-xs font-semibold text-[#1F3529]">
+          <div className="space-y-2 rounded-xl border border-[#0F2A24]/12 bg-[#F6F1E7] p-3.5">
+            <label className="block text-xs font-semibold text-[#0F2A24]">
               Gambar Menu (Upload File atau Path)
             </label>
 
@@ -325,11 +389,11 @@ export default function AdminMenusPage() {
               accept="image/png,image/jpeg,image/webp"
               onChange={handleImageUpload}
               disabled={uploadingImage}
-              className="block w-full text-xs text-[#52665A] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#1B4332] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#143326]"
+              className="block w-full text-xs text-[#42544A] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#0F2A24] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#F6F1E7] hover:file:bg-[#183629]"
             />
 
             {uploadingImage && (
-              <p className="text-xs font-medium text-[#1B4332]">
+              <p className="text-xs font-medium text-[#0F2A24]">
                 Mengunggah gambar...
               </p>
             )}
@@ -339,7 +403,7 @@ export default function AdminMenusPage() {
               value={form.imageUrl}
               onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
               placeholder="/uploads/... atau /img/Americano.png"
-              className="w-full rounded-lg border border-[#CBDAD1] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#1B4332]"
+              className="w-full rounded-lg border border-[#0F2A24]/20 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#0F2A24]"
             />
 
             {form.imageUrl && (
@@ -347,20 +411,20 @@ export default function AdminMenusPage() {
                 <img
                   src={form.imageUrl}
                   alt="Preview gambar menu"
-                  className="h-28 w-full rounded-lg border border-[#DCE8E0] bg-white object-contain p-2"
+                  className="h-24 w-full rounded-lg border border-[#0F2A24]/12 bg-white object-contain p-2"
                 />
               </div>
             )}
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-[#1F3529]">
+          <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-[#0F2A24]">
             <input
               type="checkbox"
               checked={form.isBestSeller}
               onChange={(e) =>
                 setForm({ ...form, isBestSeller: e.target.checked })
               }
-              className="h-4 w-4 rounded border-[#CBDAD1] accent-[#1B4332]"
+              className="h-4 w-4 rounded border-[#0F2A24]/30 accent-[#0F2A24]"
             />
             <span>Tandai sebagai Best Seller</span>
           </label>
@@ -368,7 +432,7 @@ export default function AdminMenusPage() {
           <button
             type="submit"
             disabled={submitting || uploadingImage}
-            className="w-full cursor-pointer rounded-xl bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition hover:bg-[#143326] disabled:opacity-60"
+            className="w-full cursor-pointer rounded-xl bg-[#0F2A24] py-2.5 text-sm font-semibold text-[#F6F1E7] transition hover:bg-[#183629] disabled:opacity-60"
           >
             {submitting
               ? "Menyimpan..."
@@ -378,100 +442,57 @@ export default function AdminMenusPage() {
           </button>
         </form>
 
-        {/* Daftar Menu */}
-        <div className="space-y-4 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8E0] bg-white p-4 shadow-sm">
-            <div className="flex flex-wrap gap-1.5">
-              {(["all", "kopi_susu", "kopi_hitam", "non_kopi"] as const).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setFilterCategory(cat)}
-                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                      filterCategory === cat
-                        ? "bg-[#1B4332] text-white"
-                        : "bg-[#F2F7F4] text-[#354D40] hover:bg-[#E4EFE8]"
-                    }`}
-                  >
-                    {cat === "all" ? "Semua" : CATEGORY_LABELS[cat]}
-                  </button>
-                ),
-              )}
+        {/* Daftar Menu + Bottom Prev/Next */}
+        <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 shadow-xs lg:col-span-2">
+          {loading ? (
+            <div className="p-8 text-center text-sm text-[#5B7064]">
+              Memuat daftar menu...
             </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                loadMenus();
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama menu..."
-                className="rounded-xl border border-[#CBDAD1] px-3 py-1.5 text-xs outline-none focus:border-[#1B4332]"
-              />
-              <button
-                type="submit"
-                className="cursor-pointer rounded-xl bg-[#E8F3EC] px-3 py-1.5 text-xs font-semibold text-[#1B4332] hover:bg-[#D8EAE0]"
-              >
-                Cari
-              </button>
-            </form>
-          </div>
-
-          <div className="overflow-hidden rounded-2xl border border-[#DCE8E0] bg-white shadow-sm">
-            {loading ? (
-              <div className="p-8 text-center text-sm text-[#52665A]">
-                Memuat daftar menu...
-              </div>
-            ) : menus.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#52665A]">
-                Belum ada menu yang cocok dengan filter saat ini.
-              </div>
-            ) : (
-              <div className="divide-y divide-[#ECF2EE]">
-                {menus.map((item) => (
+          ) : menus.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#5B7064]">
+              Belum ada menu yang cocok dengan filter saat ini.
+            </div>
+          ) : (
+            <>
+              <div className="divide-y divide-[#0F2A24]/10">
+                {paginatedMenus.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-4 p-4 hover:bg-[#FAFDFB]"
+                    className="flex flex-wrap items-center justify-between gap-4 p-4 transition hover:bg-[#F6F1E7]/70"
                   >
                     <div className="flex items-start gap-3.5">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.name}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-[#DCE8E0] bg-[#F8F0E1]/40 object-contain p-1"
+                          className="h-14 w-14 shrink-0 rounded-xl border border-[#0F2A24]/12 bg-white object-contain p-1"
                         />
                       ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#CBDAD1] bg-[#FAFDFB] text-[10px] font-medium text-[#7A8C82]">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#0F2A24]/25 bg-[#F6F1E7] text-[10px] font-medium text-[#5B7064]">
                           No Img
                         </div>
                       )}
 
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-bold text-[#14281D]">
+                          <h3 className="text-sm font-bold text-[#0F2A24]">
                             {item.name}
                           </h3>
-                          <span className="rounded-full bg-[#E8F3EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B4332]">
+                          <span className="rounded-full bg-[#0F2A24]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F2A24]">
                             {CATEGORY_LABELS[item.category]}
                           </span>
                           {item.isBestSeller && (
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                            <span className="rounded-full bg-[#E6A23C]/25 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F2A24]">
                               Best Seller
                             </span>
                           )}
                         </div>
                         {item.description && (
-                          <p className="text-xs text-[#52665A]">
+                          <p className="line-clamp-2 text-xs text-[#42544A]">
                             {item.description}
                           </p>
                         )}
-                        <p className="text-xs font-semibold text-[#1B4332]">
+                        <p className="text-xs font-semibold text-[#0F2A24]">
                           Rp {item.price.toLocaleString("id-ID")}
                         </p>
                       </div>
@@ -481,7 +502,7 @@ export default function AdminMenusPage() {
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        className="cursor-pointer rounded-xl border border-[#CBDAD1] px-3 py-1.5 text-xs font-semibold text-[#1F3529] hover:bg-[#F3F8F5]"
+                        className="cursor-pointer rounded-xl border border-[#0F2A24]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2A24] hover:bg-[#F6F1E7]"
                       >
                         Edit
                       </button>
@@ -496,8 +517,74 @@ export default function AdminMenusPage() {
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+
+              {/* Bottom Prev / Next */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0F2A24]/12 bg-[#F6F1E7] px-4 py-3 text-xs">
+                <p className="text-[#5B7064]">
+                  Menampilkan{" "}
+                  <span className="font-semibold text-[#0F2A24]">
+                    {startIndex + 1}–
+                    {Math.min(startIndex + PAGE_SIZE, menus.length)}
+                  </span>{" "}
+                  dari{" "}
+                  <span className="font-semibold text-[#0F2A24]">
+                    {menus.length}
+                  </span>{" "}
+                  menu
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    aria-label="Halaman sebelumnya"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-1.5 font-semibold text-[#0F2A24] transition hover:bg-[#0F2A24]/5 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    <span>Prev</span>
+                  </button>
+
+                  <span className="px-2 font-mono text-[11px] font-semibold text-[#0F2A24]">
+                    {safePage} / {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Halaman berikutnya"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0F2A24]/20 bg-white px-3.5 py-1.5 font-semibold text-[#0F2A24] transition hover:bg-[#0F2A24]/5 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <span>Next</span>
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

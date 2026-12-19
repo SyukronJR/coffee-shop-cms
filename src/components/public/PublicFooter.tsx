@@ -14,7 +14,12 @@ export default function PublicFooter({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Fallback link sosial media jika database belum diisi
+  const phoneDisplay =
+    profile?.phoneNumber?.trim() || "+62 85333110958";
+  const phoneHref = `tel:${phoneDisplay.replace(/[^+\d]/g, "")}`;
+  const emailDisplay =
+    profile?.contactEmail?.trim() || "kopilembur@gmail.com";
+
   const facebookUrl =
     socials.find((s) => s.platformName.toLowerCase().includes("facebook"))
       ?.url || "#";
@@ -50,7 +55,7 @@ export default function PublicFooter({
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" />
                 </svg>
                 <span>
-                  {profile?.address ||
+                  {profile?.address?.trim() ||
                     "Pamulang, Kota Tangerang Selatan, Banten"}
                 </span>
               </li>
@@ -62,7 +67,9 @@ export default function PublicFooter({
                 >
                   <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.07 21 3 13.93 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
                 </svg>
-                <span>Telephone +62 85333110958</span>
+                <a href={phoneHref} className="hover:underline">
+                  Telephone {phoneDisplay}
+                </a>
               </li>
               <li className="flex items-center justify-center gap-2">
                 <svg
@@ -72,7 +79,9 @@ export default function PublicFooter({
                 >
                   <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
                 </svg>
-                <span>Kopilembur@Gmail.Com</span>
+                <a href={`mailto:${emailDisplay}`} className="hover:underline">
+                  {emailDisplay}
+                </a>
               </li>
             </ul>
           </div>
@@ -136,7 +145,7 @@ export default function PublicFooter({
             </h3>
             <div className="space-y-3 text-sm text-white/95">
               <p>Everyday</p>
-              <p>{profile?.operationalHours || "10.00 Am -10.00 Pm"}</p>
+              <p>{profile?.operationalHours?.trim() || "10.00 Am - 09.00 Pm"}</p>
             </div>
           </div>
         </div>
@@ -147,7 +156,7 @@ export default function PublicFooter({
         </div>
       </div>
 
-      {/* Tombol Scroll to Top (kanan bawah) */}
+      {/* Tombol Scroll to Top */}
       <button
         type="button"
         onClick={scrollToTop}

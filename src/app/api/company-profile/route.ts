@@ -1,5 +1,6 @@
 // src/app/api/company-profile/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
@@ -12,6 +13,8 @@ interface CompanyProfileDbRow {
   owner_quote: string | null;
   owner_image_url: string | null;
   address: string | null;
+  phone_number: string | null;
+  contact_email: string | null;
   google_maps_embed_url: string | null;
   google_maps_direct_url: string | null;
   operational_hours: string | null;
@@ -52,6 +55,8 @@ function mapCompanyProfileRow(row: CompanyProfileDbRow) {
     ownerQuote: row.owner_quote ?? "",
     ownerImageUrl: row.owner_image_url ?? "",
     address: row.address ?? "",
+    phoneNumber: row.phone_number ?? "",
+    contactEmail: row.contact_email ?? "",
     googleMapsEmbedUrl: row.google_maps_embed_url ?? "",
     googleMapsDirectUrl: row.google_maps_direct_url ?? "",
     operationalHours: row.operational_hours ?? "",
@@ -63,7 +68,8 @@ export async function GET() {
   try {
     const result = await db.query<CompanyProfileDbRow>(
       `SELECT id, history_text, vision_text, mission_list, owner_name, owner_quote,
-              owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
+              owner_image_url, address, phone_number, contact_email,
+              google_maps_embed_url, google_maps_direct_url,
               operational_hours, updated_at
        FROM company_profiles
        ORDER BY id ASC
@@ -104,7 +110,8 @@ export async function PUT(request: NextRequest) {
 
     const existingResult = await db.query<CompanyProfileDbRow>(
       `SELECT id, history_text, vision_text, mission_list, owner_name, owner_quote,
-              owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
+              owner_image_url, address, phone_number, contact_email,
+              google_maps_embed_url, google_maps_direct_url,
               operational_hours, updated_at
        FROM company_profiles
        ORDER BY id ASC
@@ -160,6 +167,20 @@ export async function PUT(request: NextRequest) {
         ? body.address.trim()
         : (current?.address ?? "");
 
+    const phoneNumber =
+      typeof body?.phoneNumber === "string"
+        ? body.phoneNumber.trim()
+        : typeof body?.phone_number === "string"
+          ? body.phone_number.trim()
+          : (current?.phone_number ?? "");
+
+    const contactEmail =
+      typeof body?.contactEmail === "string"
+        ? body.contactEmail.trim()
+        : typeof body?.contact_email === "string"
+          ? body.contact_email.trim()
+          : (current?.contact_email ?? "");
+
     const googleMapsEmbedUrl =
       typeof body?.googleMapsEmbedUrl === "string"
         ? body.googleMapsEmbedUrl.trim()
@@ -200,12 +221,15 @@ export async function PUT(request: NextRequest) {
              owner_quote = $5,
              owner_image_url = $6,
              address = $7,
-             google_maps_embed_url = $8,
-             google_maps_direct_url = $9,
-             operational_hours = $10
-         WHERE id = $11
+             phone_number = $8,
+             contact_email = $9,
+             google_maps_embed_url = $10,
+             google_maps_direct_url = $11,
+             operational_hours = $12
+         WHERE id = $13
          RETURNING id, history_text, vision_text, mission_list, owner_name, owner_quote,
-                   owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
+                   owner_image_url, address, phone_number, contact_email,
+                   google_maps_embed_url, google_maps_direct_url,
                    operational_hours, updated_at`,
         [
           historyText,
@@ -215,6 +239,8 @@ export async function PUT(request: NextRequest) {
           ownerQuote || null,
           ownerImageUrl || null,
           address || null,
+          phoneNumber || null,
+          contactEmail || null,
           googleMapsEmbedUrl || null,
           googleMapsDirectUrl || null,
           operationalHours || null,
@@ -226,12 +252,13 @@ export async function PUT(request: NextRequest) {
       const inserted = await db.query<CompanyProfileDbRow>(
         `INSERT INTO company_profiles (
            history_text, vision_text, mission_list, owner_name, owner_quote,
-           owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
-           operational_hours
+           owner_image_url, address, phone_number, contact_email,
+           google_maps_embed_url, google_maps_direct_url, operational_hours
          )
-         VALUES ($1, $2, $3::jsonb, $4, $5, $6, $7, $8, $9, $10)
+         VALUES ($1, $2, $3::jsonb, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          RETURNING id, history_text, vision_text, mission_list, owner_name, owner_quote,
-                   owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
+                   owner_image_url, address, phone_number, contact_email,
+                   google_maps_embed_url, google_maps_direct_url,
                    operational_hours, updated_at`,
         [
           historyText,
@@ -241,6 +268,8 @@ export async function PUT(request: NextRequest) {
           ownerQuote || null,
           ownerImageUrl || null,
           address || null,
+          phoneNumber || null,
+          contactEmail || null,
           googleMapsEmbedUrl || null,
           googleMapsDirectUrl || null,
           operationalHours || null,
@@ -248,6 +277,11 @@ export async function PUT(request: NextRequest) {
       );
       savedRow = inserted.rows[0];
     }
+
+    revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/contact");
+    revalidatePath("/admin");
 
     return NextResponse.json(
       {

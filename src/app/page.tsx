@@ -75,7 +75,7 @@ function HomeContent({
                 </Link>
 
                 <a
-                  href="https://wa.me/6285333110958"
+                  href="https://wa.me/6282213185529"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border-2 border-[#183629] bg-transparent px-6 py-2.5 font-sans text-sm font-bold text-[#183629] transition hover:bg-[#183629] hover:text-[#F1F0E8]"

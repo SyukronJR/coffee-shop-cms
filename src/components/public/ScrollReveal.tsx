@@ -10,6 +10,8 @@ type ScrollRevealProps = {
   yOffset?: number;
   /** True untuk elemen yang sudah terlihat di awal (Hero) agar langsung muncul saat buka */
   immediate?: boolean;
+  /** True jika cukup muncul sekali (tidak di-hide lagi saat keluar viewport) */
+  once?: boolean;
 };
 
 export default function ScrollReveal({
@@ -18,9 +20,10 @@ export default function ScrollReveal({
   delayMs = 0,
   yOffset = 28,
   immediate = false,
+  once = false,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(immediate);
 
   useEffect(() => {
     const el = ref.current;
@@ -35,26 +38,33 @@ export default function ScrollReveal({
     }
 
     let timeoutId: number | undefined;
+    let hasShown = immediate;
 
     if (immediate) {
-      timeoutId = window.setTimeout(() => setVisible(true), 50);
+      timeoutId = window.setTimeout(() => setVisible(true), 30);
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
+            hasShown = true;
             window.clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => setVisible(true), delayMs);
-          } else {
+            if (once) observer.unobserve(entry.target);
+          } else if (!once && !immediate) {
+            window.clearTimeout(timeoutId);
+            setVisible(false);
+          } else if (!once && hasShown) {
+            // Untuk immediate, biarkan tetap terlihat kecuali user sudah scroll jauh keluar
             window.clearTimeout(timeoutId);
             setVisible(false);
           }
         }
       },
       {
-        threshold: 0.12,
-        rootMargin: "0px 0px -30px 0px",
+        threshold: 0.05,
+        rootMargin: "0px 0px 40px 0px",
       }
     );
 
@@ -64,7 +74,7 @@ export default function ScrollReveal({
       window.clearTimeout(timeoutId);
       observer.disconnect();
     };
-  }, [delayMs, immediate]);
+  }, [delayMs, immediate, once]);
 
   return (
     <div

@@ -78,7 +78,7 @@ async function MenuDynamicSection({
           </div>
 
           {/* Katalog Menu */}
-          <ScrollReveal delayMs={90} yOffset={22}>
+          <ScrollReveal immediate delayMs={60} yOffset={12}>
             <MenuCatalogClient
               initialMenus={menus}
               initialSearch={initialSearch}

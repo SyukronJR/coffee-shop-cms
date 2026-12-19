@@ -22,6 +22,8 @@ export interface PublicCompanyProfile {
   ownerQuote: string;
   ownerImageUrl: string;
   address: string;
+  phoneNumber: string;
+  contactEmail: string;
   googleMapsEmbedUrl: string;
   googleMapsDirectUrl: string;
   operationalHours: string;
@@ -54,6 +56,8 @@ interface ProfileRow {
   owner_quote: string | null;
   owner_image_url: string | null;
   address: string | null;
+  phone_number: string | null;
+  contact_email: string | null;
   google_maps_embed_url: string | null;
   google_maps_direct_url: string | null;
   operational_hours: string | null;
@@ -108,8 +112,8 @@ export async function getPublicMenus(): Promise<PublicMenuItem[]> {
 export async function getPublicCompanyProfile(): Promise<PublicCompanyProfile | null> {
   const res = await db.query<ProfileRow>(
     `SELECT id, history_text, vision_text, mission_list, owner_name, owner_quote,
-            owner_image_url, address, google_maps_embed_url, google_maps_direct_url,
-            operational_hours
+            owner_image_url, address, phone_number, contact_email,
+            google_maps_embed_url, google_maps_direct_url, operational_hours
      FROM company_profiles
      ORDER BY id ASC
      LIMIT 1`,
@@ -127,6 +131,8 @@ export async function getPublicCompanyProfile(): Promise<PublicCompanyProfile | 
     ownerQuote: row.owner_quote ?? "",
     ownerImageUrl: row.owner_image_url ?? "",
     address: row.address ?? "",
+    phoneNumber: row.phone_number ?? "",
+    contactEmail: row.contact_email ?? "",
     googleMapsEmbedUrl: row.google_maps_embed_url ?? "",
     googleMapsDirectUrl: row.google_maps_direct_url ?? "",
     operationalHours: row.operational_hours ?? "",

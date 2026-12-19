@@ -1,4 +1,3 @@
-// src/app/admin/(dashboard)/layout.tsx
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
@@ -12,9 +11,9 @@ async function AdminDashboardGuard({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F0E1]/50 text-[#1A2E24] lg:flex">
+    <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A24] lg:flex">
       <AdminNav adminName={session.name} adminEmail={session.email} />
-      <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10">
+      <main className="bg-coffee-pattern-cream min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
@@ -29,7 +28,7 @@ export default function AdminDashboardLayout({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F8F0E1]/50 text-sm text-[#5B7064]">
+        <div className="flex min-h-screen items-center justify-center bg-[#0F2A24] text-sm text-[#DCE6E0]">
           Memverifikasi sesi admin...
         </div>
       }

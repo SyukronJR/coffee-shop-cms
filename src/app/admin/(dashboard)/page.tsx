@@ -3,6 +3,27 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
+const CONTENT_SECTIONS = [
+  {
+    href: "/admin/menus",
+    title: "Katalog Menu",
+    desc: "Tambah, ubah harga/deskripsi, atau hapus menu Kopi Hitam, Kopi Susu, dan Non Kopi.",
+    badge: "Katalog",
+  },
+  {
+    href: "/admin/profile",
+    title: "Profil & Lokasi Kedai",
+    desc: "Sesuaikan cerita kedai, misi, jam operasional, dan tautan Google Maps.",
+    badge: "Brand",
+  },
+  {
+    href: "/admin/socials",
+    title: "Tautan Media Sosial",
+    desc: "Kelola akun Instagram, TikTok, WhatsApp, dan status tampilnya.",
+    badge: "Kanal",
+  },
+] as const;
+
 export default async function AdminDashboardPage() {
   const session = await getAdminSession();
 
@@ -33,145 +54,121 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Page Title */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E5DFD3] pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#0F2A24]/12 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5B7064]">
+          <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[#5B7064]">
             Ringkasan
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#1A2E24] sm:text-3xl">
-            Halo, {session?.name}
+          <h1 className="mt-1.5 font-serif text-3xl font-bold tracking-tight text-[#0F2A24] sm:text-4xl">
+            Halo, {session?.name || "Admin Kopi Lembur"}
           </h1>
-          <p className="mt-1 text-sm text-[#5E7066]">
+          <p className="mt-1.5 text-sm text-[#42544A]">
             Kelola katalog menu, profil kedai, dan media sosial Kopi Lembur.
           </p>
         </div>
-
-        <Link
-          href="/admin/menus"
-          className="inline-flex w-fit items-center justify-center rounded-lg bg-[#1F3B2D] px-4 py-2.5 text-sm font-semibold text-[#F8F0E1] transition hover:bg-[#162C21]"
-        >
-          Kelola Menu
-        </Link>
       </div>
 
       {/* Metrics */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E5DFD3] bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#687A70]">
-            Menu Terdaftar
-          </p>
-          <p className="mt-3 text-3xl font-bold tabular-nums text-[#1F3B2D]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B7064]">
+              Menu Terdaftar
+            </p>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#0F2A24]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F2A24]">
+              {bestSellerMenus} best seller
+            </span>
+          </div>
+          <p className="mt-4 font-serif text-4xl font-bold tabular-nums text-[#0F2A24]">
             {totalMenus}
           </p>
-          <p className="mt-1 text-xs text-[#5E7066]">
+          <p className="mt-1 text-xs text-[#5B7064]">
             {bestSellerMenus} ditandai best seller
           </p>
-          <Link
-            href="/admin/menus"
-            className="mt-4 inline-block text-xs font-semibold text-[#1F3B2D] underline underline-offset-4 hover:opacity-75"
-          >
-            Buka daftar menu
-          </Link>
         </div>
 
-        <div className="rounded-xl border border-[#E5DFD3] bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#687A70]">
-            Profil Kedai
-          </p>
-          <p className="mt-3 text-3xl font-bold text-[#1F3B2D]">
+        <div className="rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B7064]">
+              Profil Kedai
+            </p>
+            <span
+              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                hasProfile
+                  ? "bg-[#E6A23C]/20 text-[#0F2A24]"
+                  : "bg-amber-900/10 text-amber-900"
+              }`}
+            >
+              {hasProfile ? "Aktif" : "Belum lengkap"}
+            </span>
+          </div>
+          <p className="mt-4 font-serif text-3xl font-bold text-[#0F2A24]">
             {hasProfile ? "Tersedia" : "Belum Diisi"}
           </p>
-          <p className="mt-1 text-xs text-[#5E7066]">
-            Sejarah, visi-misi, jam buka & alamat
+          <p className="mt-1 text-xs text-[#5B7064]">
+            Sejarah, visi-misi, jam buka &amp; alamat
           </p>
-          <Link
-            href="/admin/profile"
-            className="mt-4 inline-block text-xs font-semibold text-[#1F3B2D] underline underline-offset-4 hover:opacity-75"
-          >
-            Perbarui profil
-          </Link>
         </div>
 
-        <div className="rounded-xl border border-[#E5DFD3] bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#687A70]">
-            Media Sosial
-          </p>
-          <p className="mt-3 text-3xl font-bold tabular-nums text-[#1F3B2D]">
+        <div className="rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B7064]">
+              Media Sosial
+            </p>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#0F2A24]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F2A24]">
+              Publik
+            </span>
+          </div>
+          <p className="mt-4 font-serif text-4xl font-bold tabular-nums text-[#0F2A24]">
             {activeSocials}
-            <span className="text-base font-normal text-[#7A8C82]">
+            <span className="text-xl font-normal text-[#5B7064]">
               {" "}
               / {totalSocials}
             </span>
           </p>
-          <p className="mt-1 text-xs text-[#5E7066]">
+          <p className="mt-1 text-xs text-[#5B7064]">
             Tautan aktif untuk pengunjung
           </p>
-          <Link
-            href="/admin/socials"
-            className="mt-4 inline-block text-xs font-semibold text-[#1F3B2D] underline underline-offset-4 hover:opacity-75"
-          >
-            Atur media sosial
-          </Link>
         </div>
       </div>
 
       {/* Section Directory */}
-      <div className="overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
-        <div className="border-b border-[#E5DFD3] px-5 py-3.5">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5B7064]">
+      <section className="rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5B7064]">
             Bagian Konten
           </h2>
+          <span className="text-xs text-[#5B7064]">Pilih modul</span>
         </div>
 
-        <div className="divide-y divide-[#EFEAE0]">
-          <Link
-            href="/admin/menus"
-            className="flex items-center justify-between px-5 py-4 transition hover:bg-[#FAF7F2]"
-          >
-            <div>
-              <p className="text-sm font-semibold text-[#1A2E24]">
-                Katalog Menu
-              </p>
-              <p className="text-xs text-[#5E7066]">
-                Tambah, ubah harga/deskripsi, atau hapus menu Kopi Hitam, Kopi
-                Susu, dan Non Kopi.
-              </p>
-            </div>
-            <span className="text-sm text-[#1F3B2D]">→</span>
-          </Link>
-
-          <Link
-            href="/admin/profile"
-            className="flex items-center justify-between px-5 py-4 transition hover:bg-[#FAF7F2]"
-          >
-            <div>
-              <p className="text-sm font-semibold text-[#1A2E24]">
-                Profil & Lokasi Kedai
-              </p>
-              <p className="text-xs text-[#5E7066]">
-                Sesuaikan cerita kedai, misi, jam operasional, dan tautan Google
-                Maps.
-              </p>
-            </div>
-            <span className="text-sm text-[#1F3B2D]">→</span>
-          </Link>
-
-          <Link
-            href="/admin/socials"
-            className="flex items-center justify-between px-5 py-4 transition hover:bg-[#FAF7F2]"
-          >
-            <div>
-              <p className="text-sm font-semibold text-[#1A2E24]">
-                Tautan Media Sosial
-              </p>
-              <p className="text-xs text-[#5E7066]">
-                Kelola akun Instagram, TikTok, WhatsApp, dan status tampilnya.
-              </p>
-            </div>
-            <span className="text-sm text-[#1F3B2D]">→</span>
-          </Link>
+        <div className="divide-y divide-[#0F2A24]/10">
+          {CONTENT_SECTIONS.map((section) => (
+            <Link
+              key={section.href}
+              href={section.href}
+              className="group flex items-center justify-between gap-4 py-4 transition hover:px-2"
+            >
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <p className="font-serif text-lg font-semibold text-[#0F2A24] group-hover:text-[#183629]">
+                    {section.title}
+                  </p>
+                  <span className="rounded-md border border-[#0F2A24]/15 bg-[#F6F1E7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5B7064]">
+                    {section.badge}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-sm text-[#4E6157]">{section.desc}</p>
+              </div>
+              <span
+                className="text-lg text-[#0F2A24]/60 transition group-hover:translate-x-1 group-hover:text-[#E6A23C]"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </Link>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
