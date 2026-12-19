@@ -2,12 +2,15 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,25 +43,45 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8F0E1]/65 px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-[#E5DFD3] bg-white p-8 shadow-[0_18px_45px_-18px_rgba(31,59,45,0.2)]">
-        <div className="mb-7 text-center">
-          <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1F3B2D] text-base font-bold text-[#F8F0E1]">
-            KL
+    <main className="bg-coffee-pattern-cream relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 text-[#183629]">
+      {/* Overlay lembut agar pola kopi tetap subtle & card menonjol */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[#F2EEE3]/70"
+        aria-hidden="true"
+      />
+
+      <div className="relative w-full max-w-md rounded-3xl border border-[#183629]/15 bg-[#FAF7F2]/95 p-7 shadow-[0_24px_60px_-24px_rgba(24,54,41,0.35)] backdrop-blur-sm sm:p-9">
+
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#183629]/15 bg-white p-1.5 shadow-sm">
+            {logoError ? (
+              <span className="font-serif text-xl font-bold text-[#183629]">
+                KL
+              </span>
+            ) : (
+              <img
+                src="/img/logo.jpg"
+                alt="Logo Kopi Lembur"
+                onError={() => setLogoError(true)}
+                className="h-full w-full object-contain"
+              />
+            )}
           </div>
-          <span className="inline-block rounded-full bg-[#F8F0E1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1F3B2D]">
-            Kopi Lembur CMS
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#1A2E24]">
+
+          <h1 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#183629]">
             Login Admin Panel
           </h1>
-          <p className="mt-1 text-sm text-[#5E7066]">
-            Masuk untuk mengelola menu, profil kedai, dan media sosial.
+
+          <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[#4E5E55]">
+            Masuk untuk mengelola menu, profil kedai, dan tautan media sosial.
           </p>
         </div>
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div
+            role="alert"
+            className="mb-5 rounded-2xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm font-medium text-red-700"
+          >
             {error}
           </div>
         )}
@@ -67,7 +90,7 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#1F3B2D]"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-[#183629]"
             >
               Email Admin
             </label>
@@ -78,36 +101,97 @@ export default function AdminLoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@kopilembur.local"
-              className="w-full rounded-xl border border-[#DCE3DE] bg-[#FAF7F2]/60 px-4 py-2.5 text-sm text-[#1A2E24] outline-none transition focus:border-[#1F3B2D] focus:bg-white focus:ring-2 focus:ring-[#1F3B2D]/15"
+              placeholder="Masukkan Email Anda"
+              className="w-full rounded-xl border border-[#183629]/15 bg-white px-4 py-3 text-sm text-[#183629] placeholder:text-[#7A8A81] outline-none transition focus:border-[#183629] focus:ring-4 focus:ring-[#183629]/10"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#1F3B2D]"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full rounded-xl border border-[#DCE3DE] bg-[#FAF7F2]/60 px-4 py-2.5 text-sm text-[#1A2E24] outline-none transition focus:border-[#1F3B2D] focus:bg-white focus:ring-2 focus:ring-[#1F3B2D]/15"
-            />
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#183629]"
+              >
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="cursor-pointer text-[11px] font-semibold text-[#4E5E55] transition hover:text-[#183629]"
+              >
+                {showPassword ? "Sembunyikan" : "Tampilkan"}
+              </button>
+            </div>
+
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan password admin"
+                className="w-full rounded-xl border border-[#183629]/15 bg-white py-3 pr-12 pl-4 text-sm text-[#183629] placeholder:text-[#7A8A81] outline-none transition focus:border-[#183629] focus:ring-4 focus:ring-[#183629]/10"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword ? "Sembunyikan password" : "Lihat password"
+                }
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-[#4E5E55] transition hover:text-[#183629]"
+              >
+                {showPassword ? (
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 w-full rounded-xl bg-[#1F3B2D] py-3 text-sm font-semibold text-[#F8F0E1] transition hover:bg-[#162C21] disabled:opacity-60 cursor-pointer"
+            className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#183629] py-3 text-sm font-bold text-[#F6F1E7] shadow-[0_10px_24px_-10px_rgba(24,54,41,0.7)] transition hover:bg-[#10261C] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Memproses..." : "Masuk ke Dashboard"}
+            {loading ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#F6F1E7]/30 border-t-[#F6F1E7]" />
+                <span>Memproses...</span>
+              </>
+            ) : (
+              <span>Masuk ke Dashboard</span>
+            )}
           </button>
         </form>
       </div>

@@ -131,44 +131,6 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
       </div>
-
-      {/* Section Directory */}
-      <section className="rounded-2xl border border-[#0F2A24]/12 bg-[#F2EEE3]/95 p-6 shadow-xs">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5B7064]">
-            Bagian Konten
-          </h2>
-          <span className="text-xs text-[#5B7064]">Pilih modul</span>
-        </div>
-
-        <div className="divide-y divide-[#0F2A24]/10">
-          {CONTENT_SECTIONS.map((section) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              className="group flex items-center justify-between gap-4 py-4 transition hover:px-2"
-            >
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <p className="font-serif text-lg font-semibold text-[#0F2A24] group-hover:text-[#183629]">
-                    {section.title}
-                  </p>
-                  <span className="rounded-md border border-[#0F2A24]/15 bg-[#F6F1E7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5B7064]">
-                    {section.badge}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-sm text-[#4E6157]">{section.desc}</p>
-              </div>
-              <span
-                className="text-lg text-[#0F2A24]/60 transition group-hover:translate-x-1 group-hover:text-[#E6A23C]"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
