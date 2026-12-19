@@ -12,7 +12,7 @@ const MOODS = [
     title: "Americano / Espresso",
     description:
       "Ekstraksi biji kopi Jawa Barat tanpa gula untuk menjaga fokus dan energi selama jam lembur maupun rapat panjang.",
-    image: "/img/menu/Americano.webp",
+    image: "/img/Menu/Americano.webp",
   },
   {
     id: "creamy",
@@ -21,7 +21,7 @@ const MOODS = [
     title: "Kopi Susu Gula Aren",
     description:
       "Perpaduan espresso bold, susu segar yang creamy, dan manis legit gula aren asli yang ramah di lidah.",
-    image: "/img/menu/Kopi_Susu_Gula_Aren.webp",
+    image: "/img/Menu/Kopi_Susu_Gula_Aren.webp",
   },
   {
     id: "santai",
@@ -30,7 +30,7 @@ const MOODS = [
     title: "Caramel Latte",
     description:
       "Sentuhan karamel hangat berpadu dengan espresso lembut, pas menemani obrolan sore atau waktu istirahat.",
-    image: "/img/menu/Caramel_Lattee.webp",
+    image: "/img/Menu/Caramel_Lattee.webp",
   },
   {
     id: "nonkopi",
@@ -39,7 +39,7 @@ const MOODS = [
     title: "Chocolate Hazelnut",
     description:
       "Cokelat pekat berpadu aroma hazelnut gurih—pilihan tepat saat ingin minuman hangat atau dingin tanpa kafein.",
-    image: "/img/menu/Chocolate_Hazelnut.webp",
+    image: "/img/Menu/Chocolate_Hazelnut.webp",
   },
 ];
 

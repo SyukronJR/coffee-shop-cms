@@ -87,7 +87,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
   return (
     <section className="bg-coffee-pattern-cream py-20 text-[#183629] sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Header Rata Kiri + Toggle Filter 3 Kategori */}
+        {/* Header Rata Kiri + Pill Filter 3 Kategori */}
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="inline-block border-b-2 border-[#E6A23C] pb-0.5 font-hand text-2xl font-bold text-[#183629]">
@@ -98,7 +98,7 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
             </h2>
           </div>
 
-          <div className="inline-flex flex-wrap items-center rounded-full border-2 border-[#183629] bg-[#F1F0E8] p-1">
+          <div className="flex flex-wrap items-center gap-2">
             {FILTER_TABS.map((tab) => {
               const active = filter === tab.id;
               return (
@@ -108,8 +108,8 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
                   onClick={() => setFilter(tab.id)}
                   className={`cursor-pointer rounded-full px-4 py-1.5 font-sans text-xs font-bold transition ${
                     active
-                      ? "bg-[#183629] text-[#F1F0E8]"
-                      : "text-[#183629] hover:bg-[#183629]/10"
+                      ? "bg-[#183629] text-[#F1F0E8] shadow-sm"
+                      : "border border-[#183629]/20 bg-[#F1F0E8] text-[#183629] hover:border-[#183629]/45 hover:bg-[#183629]/5"
                   }`}
                 >
                   {tab.label}
@@ -132,7 +132,9 @@ export default function LineupSection({ menus }: { menus: PublicMenuItem[] }) {
               return (
                 <article
                   key={item.id}
-                  className={`group relative flex flex-col justify-between rounded-3xl px-7 pt-24 pb-7 transition-transform duration-300 hover:-translate-y-1 ${theme.bg}`}
+                  className={`group relative flex flex-col justify-between rounded-3xl px-7 pt-24 transition-transform duration-300 hover:-translate-y-1 ${
+                    idx === 0 ? "pb-10 sm:pb-7" : "pb-7"
+                  } ${theme.bg}`}
                 >
                   {/* Foto Menonjol di Atas */}
                   <div className="pointer-events-none absolute -top-16 left-1/2 flex h-40 w-full -translate-x-1/2 items-end justify-center">

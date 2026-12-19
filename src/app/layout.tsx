@@ -1,4 +1,5 @@
 // src/app/layout.tsx
+import type { Metadata } from "next";
 import {
   Caveat,
   Dancing_Script,
@@ -36,6 +37,19 @@ const dancingScript = Dancing_Script({
   weight: ["600", "700"],
   variable: "--font-dancing-script",
 });
+
+export const metadata: Metadata = {
+  title: {
+    default: "Kopi Lembur",
+    template: "%s | Kopi Lembur",
+  },
+  description: "Kopi Lembur Coffee & Eatery — Pamulang, Tangerang Selatan.",
+  icons: {
+    icon: [{ url: "/img/logo.jpg", type: "image/jpeg" }],
+    shortcut: "/img/logo.jpg",
+    apple: "/img/logo.jpg",
+  },
+};
 
 export default function RootLayout({
   children,

@@ -105,7 +105,7 @@ async function AboutPageContent() {
                 <h2 className="mt-2 font-serif text-3xl font-bold leading-tight text-[#0F2A24] sm:text-4xl">
                   Arah Langkah Kami
                 </h2>
-                <p className="mt-4 rounded-2xl border border-[#0F2A24]/15 bg-[#F2EEE3] p-5 font-serif text-base leading-relaxed text-[#0F2A24] shadow-sm">
+                <p className="mt-4 rounded-2xl text-justify border border-[#0F2A24]/15 bg-[#F2EEE3] p-5 font-serif text-base leading-relaxed text-[#0F2A24] shadow-sm">
                   <span className="mb-2 block font-sans text-[11px] font-black uppercase tracking-[0.18em] text-[#E6A23C]">
                     Visi Kopi Lembur
                   </span>
@@ -113,20 +113,20 @@ async function AboutPageContent() {
                 </p>
               </div>
 
-              <ol className="divide-y divide-[#0F2A24]/15 border-t border-b border-[#0F2A24]/15 lg:col-span-8">
+              <ol className="-mx-2 divide-y divide-[#0F2A24]/15 border-t border-b border-[#0F2A24]/15 sm:mx-0 lg:col-span-8">
                 {MISSIONS.map((m) => (
                   <li
                     key={m.no}
-                    className="grid grid-cols-[3rem_1fr] items-baseline gap-4 py-5"
+                    className="grid grid-cols-[2.5rem_1fr] items-baseline gap-6 px-3 py-5 sm:grid-cols-[4.75rem_1fr] sm:gap-7 sm:px-4"
                   >
-                    <span className="font-serif text-xl font-bold text-[#E6A23C]">
+                    <span className="pl-5 font-serif text-xl font-bold text-[#E6A23C] sm:pl-4">
                       {m.no}
                     </span>
-                    <div>
+                    <div className="min-w-0 pr-2 sm:pr-3">
                       <h3 className="font-serif text-xl font-bold text-[#0F2A24]">
                         {m.title}
                       </h3>
-                      <p className="mt-1 font-sans text-xs leading-relaxed text-[#283B30] sm:text-sm">
+                      <p className="mt-1.5 text-justify font-sans text-xs leading-relaxed text-[#283B30] sm:text-sm">
                         {m.desc}
                       </p>
                     </div>
@@ -234,12 +234,12 @@ async function AboutPageContent() {
               </div>
 
               <div className="flex justify-center lg:col-span-5 lg:justify-end">
-                <div className="relative w-64 translate-x-2 sm:w-72 lg:mr-12">
+                <div className="relative mx-auto w-full max-w-[272px] sm:max-w-[288px] lg:mx-0 lg:mr-12">
                   <div
                     className="absolute -inset-2 rounded-[2rem] border border-[#0F2A24]/15 bg-[#CFD8C8]/50"
                     aria-hidden="true"
                   />
-                  <div className="relative aspect-[3/4] h-90 w-72 overflow-hidden rounded-[1.75rem] bg-[#0F2A24] shadow-lg">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1.75rem] bg-[#0F2A24] shadow-lg">
                     <OwnerPortrait
                       src={ownerImageSrc}
                       fallbackSrc={HERO_BAR_PHOTO}
@@ -250,6 +250,12 @@ async function AboutPageContent() {
               </div>
             </section>
           </ScrollReveal>
+        </div>
+
+        {/* Garis Putus-putus & Catatan Kaki */}
+        <div className="mt-14 border-t border-dashed border-[#183629]/30 pt-5">
+          <p className="flex items-center gap-2.5 font-sans text-xs font-medium text-[#2D4035]">
+          </p>
         </div>
 
         {/* 4. SEJARAH & PERJALANAN */}
@@ -282,11 +288,11 @@ async function AboutPageContent() {
                   Unit Usaha Warung Nasi Tutug Oncom
                 </h2>
 
-                <div className="space-y-3.5">
+                <div className="space-y-4 text-justify">
                   {STORY_PARAGRAPHS.map((text, idx) => (
                     <p
                       key={idx}
-                      className="font-sans text-xs leading-relaxed text-[#183629] sm:text-sm"
+                      className="font-sans text-sm leading-relaxed text-[#183629] sm:text-base"
                     >
                       {text}
                     </p>
