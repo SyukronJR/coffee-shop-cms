@@ -321,7 +321,7 @@ function HomeContent({
 
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                     <a
-                      href="https://wa.me/6285333110958"
+                      href="https://wa.me/6282213185529"
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-full bg-[#E6A23C] px-7 py-3 font-sans text-sm font-bold text-[#0F2A24] shadow-sm transition hover:bg-[#F2EEE3]"
