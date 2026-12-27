@@ -1,4 +1,4 @@
-<h1 align="center">Coffee-shop-cms</h1>
+<h1 align="center">coffee-shop-cms</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-16.5.2-000000?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
